@@ -66,6 +66,8 @@
                         linear-gradient(to bottom, rgba(120, 123, 134, 0.08) 1px, transparent 1px);
       background-size: 40px 40px;
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="h-screen w-screen flex flex-col bg-tv-bg text-tv-text">
@@ -201,6 +203,7 @@
       <span id="liveStrategySignalBadge" class="hidden px-2 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold">Strategy: Ready</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
+      <span id="activeToolsStatusChip" class="px-2 py-0.2 rounded bg-tv-panel border border-tv-border text-sky-300 font-semibold cursor-pointer" title="Click to inspect all active drawings on chart">📐 Applied Tools: 0</span>
       <span class="text-tv-muted">Bar Close:</span>
       <span id="barCountdownTimer" class="px-1.5 py-0.2 rounded bg-tv-blue/20 text-tv-blue font-bold">00:00</span>
     </div>
@@ -208,42 +211,118 @@
 
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex min-h-0 overflow-hidden">
-    <!-- LEFT VERTICAL DRAWING, FAVORITE BAR TOGGLE & TERMINAL TOOLBAR -->
-    <nav class="w-10 bg-tv-panel border-r border-tv-border flex flex-col items-center py-2 gap-1.5 shrink-0 z-20">
-      <button type="button" data-drawtool="cursor" title="Interactive Chart Cursor (Esc)" class="tv-draw-btn tool-active w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">╋</button>
-      <button type="button" data-drawtool="line" title="Trendline" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">╱</button>
-      <button type="button" data-drawtool="hline" title="Horizontal Line" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">―</button>
-      <button type="button" data-drawtool="rect" title="Order Block / Zone Box" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">▭</button>
-      <button type="button" data-drawtool="rrbox" title="Long / Short Risk-to-Reward Box" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-emerald-400 hover:text-white hover:bg-tv-hover">🎯</button>
-      <button type="button" data-drawtool="ruler" title="Price & Pip Ruler" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-amber-300 hover:text-white hover:bg-tv-hover">📏</button>
-      <button type="button" data-drawtool="brush" title="Freehand Brush" class="tv-draw-btn w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">✎</button>
-      <button type="button" id="undoDrawingBtn" title="Undo Last Drawing" class="w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">↩</button>
-      <button type="button" id="clearDrawingsBtn" title="Clear All Drawings" class="w-7 h-7 rounded flex items-center justify-center text-xs text-tv-red hover:bg-tv-hover">🗑️</button>
+    <!-- LEFT VERTICAL DRAWING TOOLBAR (15 TRADINGVIEW FEATURES + LOCK + DELETE + ACTIVE COUNT) -->
+    <nav class="w-11 bg-tv-panel border-r border-tv-border flex flex-col items-center py-1.5 gap-1 shrink-0 z-20 overflow-y-auto no-scrollbar">
+      <!-- 1. Crosshair / Select Cursor -->
+      <button type="button" data-drawtool="cursor" title="1. Crosshair & Select / Move Tool (Esc)" class="tv-draw-btn tool-active w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">╋</button>
 
-      <div class="w-5 border-t border-tv-border my-1"></div>
+      <!-- 2. Magnet Mode (Snap to Grid / Levels) -->
+      <button type="button" id="toggleMagnetBtn" title="2. Magnet Mode (Snap Drawing Points)" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">🧲</button>
 
-      <!-- TRADINGVIEW-STYLE FLOATING FAVORITE DRAWING TOOLBAR TOGGLE -->
-      <button type="button" id="toggleFavToolbarBtn" title="Show/Hide Floating Favorite Drawing Bar" class="w-7 h-7 rounded flex items-center justify-center text-xs text-amber-400 hover:bg-tv-hover">★</button>
-      <button type="button" data-quicktool="calc" title="Risk & Lot Calculator" class="tv-left-tool w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">⚖️</button>
-      <button type="button" data-quicktool="prop" title="Prop Firm Guard" class="tv-left-tool w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">🛡️</button>
-      <button type="button" data-quicktool="alert" title="Price Alerts" class="tv-left-tool w-7 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover">🔔</button>
-      <button type="button" id="toggleFullChartBtn" title="Fullscreen Chart (Alt+F)" class="w-7 h-7 rounded flex items-center justify-center text-xs text-sky-400 hover:bg-tv-hover">⛶</button>
+      <div class="w-6 border-t border-tv-border my-0.5 shrink-0"></div>
+
+      <!-- 3. Trendline -->
+      <button type="button" data-drawtool="line" title="3. Trend Line" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">╱</button>
+
+      <!-- 4. Ray (Infinite Right Line) -->
+      <button type="button" data-drawtool="ray" title="4. Trend Ray (Infinite Right)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">↗</button>
+
+      <!-- 5. Extended Line (Infinite Both Ways) -->
+      <button type="button" data-drawtool="extline" title="5. Extended Line (Both Ways)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">⤢</button>
+
+      <!-- 6. Horizontal Line -->
+      <button type="button" data-drawtool="hline" title="6. Horizontal Support/Resistance Line" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">―</button>
+
+      <!-- 7. Horizontal Ray -->
+      <button type="button" data-drawtool="hray" title="7. Horizontal Ray (Right From Point)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-[11px] font-mono text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">╶→</button>
+
+      <!-- 8. Vertical Line -->
+      <button type="button" data-drawtool="vline" title="8. Vertical Session / Time Line" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">│</button>
+
+      <!-- 9. Parallel Channel -->
+      <button type="button" data-drawtool="channel" title="9. Parallel Channel" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-sky-300 hover:text-white hover:bg-tv-hover shrink-0">⫽</button>
+
+      <!-- 10. Fibonacci Retracement -->
+      <button type="button" data-drawtool="fib" title="10. Fibonacci Retracement (0.236 - 0.786)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-[10px] font-mono font-bold text-amber-300 hover:text-white hover:bg-tv-hover shrink-0">Fib</button>
+
+      <!-- 11. Rectangle / Order Block -->
+      <button type="button" data-drawtool="rect" title="11. Rectangle / Order Block Zone" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">▭</button>
+
+      <!-- 12. Long Position (Buy R:R Box) -->
+      <button type="button" data-drawtool="longbox" title="12. Long Position (Buy R:R Box)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-[11px] font-mono font-bold text-emerald-400 hover:text-white hover:bg-tv-hover shrink-0">L↑</button>
+
+      <!-- 13. Short Position (Sell R:R Box) -->
+      <button type="button" data-drawtool="shortbox" title="13. Short Position (Sell R:R Box)" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-[11px] font-mono font-bold text-rose-400 hover:text-white hover:bg-tv-hover shrink-0">S↓</button>
+
+      <!-- 14. Price & Date Range Measure Ruler -->
+      <button type="button" data-drawtool="ruler" title="14. Price & Date Range Measure" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-amber-300 hover:text-white hover:bg-tv-hover shrink-0">📏</button>
+
+      <!-- 15. Callout Text Note & Price Tag & Arrow Marker -->
+      <button type="button" data-drawtool="callout" title="15. Callout Text Label" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-[11px] font-bold text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">T</button>
+      <button type="button" data-drawtool="arrow" title="Arrow Marker" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">⬆</button>
+      <button type="button" data-drawtool="brush" title="Freehand Brush" class="tv-draw-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">✎</button>
+
+      <div class="w-6 border-t border-tv-border my-0.5 shrink-0"></div>
+
+      <!-- ACTIVE DRAWINGS MANAGER (COUNT BADGE) -->
+      <button type="button" id="toggleObjectTreeBtn" title="Applied Tools List & Counter (Dekhein kitne tools lage hain)" class="w-9 py-1 rounded bg-tv-deep border border-tv-border hover:border-tv-blue flex flex-col items-center justify-center text-[10px] font-mono text-sky-300 shrink-0">
+        <span>📋</span>
+        <span id="leftAppliedToolsCount" class="font-bold text-white leading-tight">0</span>
+      </button>
+
+      <!-- LOCK SELECTED / LOCK ALL DRAWINGS -->
+      <button type="button" id="lockSelectedBtn" title="Lock / Unlock Selected Drawing" class="w-8 h-7 rounded flex items-center justify-center text-xs text-amber-300 hover:bg-tv-hover shrink-0">🔒</button>
+      <button type="button" id="lockAllDrawingsBtn" title="Lock / Unlock ALL Drawings on Chart" class="w-8 h-7 rounded flex items-center justify-center text-[10px] font-mono font-bold text-amber-400 hover:bg-tv-hover shrink-0">🔐</button>
+
+      <!-- HIDE / SHOW ALL DRAWINGS (EYE) -->
+      <button type="button" id="hideAllDrawingsBtn" title="Hide / Show All Drawings" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">👁</button>
+
+      <!-- UNDO, DELETE SELECTED, DELETE ALL -->
+      <button type="button" id="undoDrawingBtn" title="Undo Last Drawing (Ctrl+Z)" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-muted hover:text-white hover:bg-tv-hover shrink-0">↩</button>
+      <button type="button" id="deleteSelectedBtn" title="Delete Selected Drawing (Del)" class="w-8 h-7 rounded flex items-center justify-center text-xs text-rose-400 hover:bg-tv-hover shrink-0">⌫</button>
+      <button type="button" id="clearDrawingsBtn" title="Delete ALL Drawings on Chart" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-red hover:bg-tv-hover shrink-0">🗑️</button>
+      <button type="button" id="toggleFullChartBtn" title="Fullscreen Chart (Alt+F)" class="w-8 h-7 rounded flex items-center justify-center text-xs text-sky-400 hover:bg-tv-hover shrink-0">⛶</button>
     </nav>
 
     <!-- CHART AREA -->
     <main id="chartWorkspace" class="flex-1 grid grid-cols-1 grid-rows-1 min-w-0 bg-tv-bg relative">
-      <!-- DRAGGABLE FLOATING FAVORITE DRAWING BAR (TRADINGVIEW STYLE) -->
-      <div id="floatingFavDrawBar" style="top: 14px; left: 64px;" class="hidden absolute z-30 bg-tv-panel/95 backdrop-blur border border-tv-border rounded-lg shadow-2xl px-2 py-1.5 flex items-center gap-1 font-mono text-xs">
-        <span id="favDrawDragHandle" title="Drag Toolbar" class="cursor-move text-tv-muted hover:text-white px-1 select-none">⋮⋮</span>
-        <button type="button" data-drawtool="rrbox" title="Long/Short R:R Box" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-emerald-400">🎯 R:R</button>
-        <button type="button" data-drawtool="line" title="Trendline" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-white">╱ Line</button>
-        <button type="button" data-drawtool="hline" title="Horizontal Line" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-amber-300">― H-Line</button>
-        <button type="button" data-drawtool="rect" title="Order Block Zone" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-sky-300">▭ Box</button>
-        <button type="button" data-drawtool="ruler" title="Measure Ruler" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-amber-300">📏</button>
-        <button type="button" data-drawtool="brush" title="Brush" class="tv-draw-btn px-2 py-1 rounded hover:bg-tv-hover text-emerald-300">✎</button>
-        <button type="button" data-drawtool="cursor" title="Cursor" class="tv-draw-btn px-1.5 py-1 rounded hover:bg-tv-hover text-tv-muted">╋</button>
-        <button type="button" id="closeFavDrawBarBtn" title="Close Favorite Bar" class="text-tv-muted hover:text-white px-1">✕</button>
+
+      <!-- TRADINGVIEW-STYLE CONTEXT BAR FOR SELECTED DRAWING (LOCK + DELETE + DUPLICATE) -->
+      <div id="selectedToolFloatingBar" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-tv-panel/95 backdrop-blur border border-tv-border rounded-lg shadow-2xl px-2.5 py-1 flex items-center gap-2 font-mono text-xs">
+        <span class="text-tv-muted select-none">⋮⋮</span>
+        <span id="selectedToolNameLabel" class="text-white font-bold">Selected Tool</span>
+        <input id="selectedToolColorInput" type="color" value="#2962ff" title="Change Tool Color" class="w-5 h-5 bg-transparent border border-tv-border rounded cursor-pointer" />
+        <button type="button" id="ctxLockBtn" class="px-2 py-0.5 rounded bg-tv-bg hover:bg-tv-hover border border-tv-border text-amber-300">🔓 Lock</button>
+        <button type="button" id="ctxDuplicateBtn" class="px-2 py-0.5 rounded bg-tv-bg hover:bg-tv-hover border border-tv-border text-sky-300">⧉ Clone</button>
+        <button type="button" id="ctxDeleteBtn" class="px-2 py-0.5 rounded bg-tv-red/20 hover:bg-tv-red text-tv-red hover:text-white border border-tv-red/40">🗑️ Delete</button>
+        <button type="button" id="ctxDeselectBtn" class="text-tv-muted hover:text-white px-1">✕</button>
       </div>
+
+      <!-- OBJECT TREE / APPLIED TOOLS MANAGER DRAWER -->
+      <aside id="objectTreeDrawer" class="hidden absolute top-3 left-3 z-30 w-80 max-h-[75%] flex flex-col bg-tv-panel/95 backdrop-blur border border-tv-border rounded-xl shadow-2xl overflow-hidden text-xs">
+        <div class="px-3 py-2.5 bg-tv-deep border-b border-tv-border flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-white">📋 Applied Chart Tools</span>
+            <span id="drawerTotalToolsBadge" class="px-1.5 py-0.2 rounded bg-tv-blue text-white font-mono font-bold text-[10px]">0</span>
+          </div>
+          <button type="button" id="closeObjectTreeBtn" class="text-tv-muted hover:text-white text-sm px-1">✕</button>
+        </div>
+
+        <!-- Category Summary Strip -->
+        <div id="toolsBreakdownStrip" class="px-3 py-1.5 bg-tv-bg border-b border-tv-border text-[10px] font-mono text-tv-muted flex flex-wrap gap-1.5">
+          No tools applied yet.
+        </div>
+
+        <!-- Bulk Controls -->
+        <div class="px-3 py-1.5 bg-tv-deep/60 border-b border-tv-border flex items-center justify-between gap-1 text-[11px] font-mono">
+          <button type="button" id="drawerLockAllBtn" class="flex-1 py-1 rounded bg-tv-bg hover:bg-tv-hover border border-tv-border text-amber-300">🔒 Lock All</button>
+          <button type="button" id="drawerUnlockAllBtn" class="flex-1 py-1 rounded bg-tv-bg hover:bg-tv-hover border border-tv-border text-emerald-300">🔓 Unlock All</button>
+          <button type="button" id="drawerDeleteAllBtn" class="flex-1 py-1 rounded bg-tv-red/20 hover:bg-tv-red text-tv-red hover:text-white border border-tv-red/40">🗑 Delete All</button>
+        </div>
+
+        <!-- Individual Tools List -->
+        <div id="appliedToolsList" class="flex-1 overflow-y-auto p-2 space-y-1 font-mono"></div>
+      </aside>
 
       <!-- BAR REPLAY FLOATING BAR WITH CUT START POINT -->
       <div id="replayControlBar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-tv-panel/95 backdrop-blur border border-amber-500/50 rounded-full px-3 py-1.5 shadow-2xl flex items-center gap-2 font-mono text-xs">
@@ -344,7 +423,7 @@
       </div>
     </main>
 
-    <!-- RIGHT SIDEBAR (NO GOLDEN ZONE) -->
+    <!-- RIGHT SIDEBAR -->
     <aside id="rightSidebar" class="w-80 bg-tv-panel border-l border-tv-border flex flex-col shrink-0 overflow-y-auto">
       <div class="p-2.5 bg-tv-deep border-b border-tv-border">
         <div class="flex items-center justify-between mb-1.5">
@@ -567,7 +646,7 @@
       <span>pipscopetrade1 Terminal</span>
       <button type="button" id="footerShowBottomBtn" class="hidden text-tv-blue hover:underline font-semibold">▲ Show Bottom Panel</button>
     </div>
-    <span>Press ? for Shortcuts • Esc = Cursor • Use 15m/1H/4H/1D for 2–3 months history</span>
+    <span>Press ? for Shortcuts • Esc = Cursor • Del = Delete Selected Tool • Click Applied Tools Badge to Lock/Delete</span>
   </footer>
 
   <!-- SHORTCUTS MODAL -->
@@ -579,6 +658,8 @@
       </div>
       <div class="p-4 space-y-2 text-xs font-mono">
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Exit Drawing / Return to Cursor</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Esc</kbd></div>
+        <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Delete Selected Drawing</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Delete / Backspace</kbd></div>
+        <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Lock / Unlock Selected Drawing</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + L</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Toggle Bar Replay Mode</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + R</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Open Quick Notes Scratchpad</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + N</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Toggle Fullscreen Chart</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + F</kbd></div>
@@ -816,38 +897,7 @@
     }
 
     // =========================================================
-    // DRAGGABLE FLOATING FAVORITE DRAWING BAR
-    // =========================================================
-    const favDrawBar = document.getElementById('floatingFavDrawBar');
-    const favDragHandle = document.getElementById('favDrawDragHandle');
-    let isDraggingFavBar = false;
-    let favOffsetX = 0, favOffsetY = 0;
-
-    document.getElementById('toggleFavToolbarBtn').addEventListener('click', () => {
-      favDrawBar.classList.toggle('hidden');
-    });
-    document.getElementById('closeFavDrawBarBtn').addEventListener('click', () => {
-      favDrawBar.classList.add('hidden');
-    });
-
-    favDragHandle.addEventListener('mousedown', (e) => {
-      isDraggingFavBar = true;
-      const rect = favDrawBar.getBoundingClientRect();
-      favOffsetX = e.clientX - rect.left;
-      favOffsetY = e.clientY - rect.top;
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!isDraggingFavBar) return;
-      const wsRect = document.getElementById('chartWorkspace').getBoundingClientRect();
-      const x = Math.max(8, Math.min(wsRect.width - favDrawBar.offsetWidth - 8, e.clientX - wsRect.left - favOffsetX));
-      const y = Math.max(8, Math.min(wsRect.height - favDrawBar.offsetHeight - 8, e.clientY - wsRect.top - favOffsetY));
-      favDrawBar.style.left = x + 'px';
-      favDrawBar.style.top = y + 'px';
-    });
-    window.addEventListener('mouseup', () => { isDraggingFavBar = false; });
-
-    // =========================================================
-    // CUSTOM STRATEGY / SCRIPT ENGINE (NO EXTERNAL POPUP)
+    // CUSTOM STRATEGY / SCRIPT ENGINE
     // =========================================================
     const STRATEGY_TEMPLATES = {
       ema_momentum: `// Fast vs Slow EMA Trend Bias\n// BUY bias when fast EMA > slow EMA\n// SELL bias when fast EMA < slow EMA`,
@@ -1242,7 +1292,8 @@
     document.getElementById('resetLayoutDefaultsBtn').addEventListener('click', function() {
       if (confirm('Reset chart drawings, layout panels, and visual settings to default? (Your trades & account will stay safe)')) {
         chartDrawings = [];
-        localStorage.removeItem('pipscopetrade1_drawings');
+        selectedDrawingId = null;
+        saveDrawings();
         chartSettings = { themePreset: 'dark', showGrid: false, showSessions: true, showStudies: true, drawColor: '#2962ff', lineWidth: 2, alertSound: true };
         localStorage.setItem('pipscopetrade1_settings', JSON.stringify(chartSettings));
         document.getElementById('rightSidebar').classList.remove('hidden');
@@ -1256,39 +1307,18 @@
     });
 
     // =========================================================
-    // SHORTCUTS MODAL (?) & KEYBOARD CONTROLS
-    // =========================================================
-    function toggleShortcutsModal(force) {
-      const m = document.getElementById('shortcutsModal');
-      const show = force !== undefined ? force : m.classList.contains('hidden');
-      m.classList.toggle('hidden', !show);
-      m.classList.toggle('flex', show);
-    }
-    document.getElementById('openShortcutsModalBtn').addEventListener('click', () => toggleShortcutsModal(true));
-    document.getElementById('closeShortcutsModalBtn').addEventListener('click', () => toggleShortcutsModal(false));
-
-    window.addEventListener('keydown', (e) => {
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'Escape') { setDrawTool('cursor'); toggleShortcutsModal(false); }
-      if (e.key === '?') toggleShortcutsModal();
-      if (e.altKey && e.key.toLowerCase() === 'r') document.getElementById('toggleReplayBtn').click();
-      if (e.altKey && e.key.toLowerCase() === 'n') document.getElementById('openScratchpadBtn').click();
-      if (e.altKey && e.key.toLowerCase() === 'f') document.getElementById('toggleFullChartBtn').click();
-    });
-
-    // =========================================================
     // LIVE PRICE FEED & SOUND ALERTS
     // =========================================================
     function playAlertSound() {
       if (!chartSettings.alertSound) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(920, ctx.currentTime);
-        osc.connect(ctx.destination);
+        osc.frequency.setValueAtTime(920, audioCtx.currentTime);
+        osc.connect(audioCtx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.35);
+        osc.stop(audioCtx.currentTime + 0.35);
       } catch (e) {}
     }
     document.getElementById('testAlertSoundBtn').addEventListener('click', playAlertSound);
@@ -1384,15 +1414,55 @@
     }
 
     // =========================================================
-    // DRAWING CANVAS + VISUAL LONG/SHORT R:R BOX + RULER
+    // 15 TRADINGVIEW TOOLS + LOCK + DELETE + ACTIVE OBJECT TREE
     // =========================================================
     const canvas = document.getElementById('chartDrawCanvas');
     const ctx = canvas.getContext('2d');
     let drawTool = 'cursor';
     let isDrawing = false;
+    let isDraggingSelected = false;
+    let dragLastX = 0, dragLastY = 0;
     let startX = 0, startY = 0;
     let currentBrushPts = [];
-    let chartDrawings = JSON.parse(localStorage.getItem('pipscopetrade1_drawings') || '[]');
+    let selectedDrawingId = null;
+    let magnetEnabled = false;
+    let hideAllDrawings = false;
+
+    const TOOL_NAMES = {
+      cursor: 'Crosshair / Select',
+      line: 'Trend Line',
+      ray: 'Trend Ray',
+      extline: 'Extended Line',
+      hline: 'Horizontal Line',
+      hray: 'Horizontal Ray',
+      vline: 'Vertical Line',
+      channel: 'Parallel Channel',
+      fib: 'Fibonacci Retracement',
+      rect: 'Rectangle / OB',
+      longbox: 'Long Position (R:R)',
+      shortbox: 'Short Position (R:R)',
+      ruler: 'Price & Date Range',
+      callout: 'Callout Note',
+      arrow: 'Arrow Marker',
+      brush: 'Freehand Brush'
+    };
+
+    let chartDrawings = JSON.parse(localStorage.getItem('pipscopetrade1_drawings') || '[]').map((d, idx) => ({
+      id: d.id || (Date.now() + idx),
+      locked: !!d.locked,
+      ...d
+    }));
+
+    function saveDrawings() {
+      localStorage.setItem('pipscopetrade1_drawings', JSON.stringify(chartDrawings));
+      updateObjectTreeUI();
+      updateSelectedContextBar();
+    }
+
+    function snapPoint(x, y) {
+      if (!magnetEnabled) return { x, y };
+      return { x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20 };
+    }
 
     function resizeDrawCanvas() {
       const rect = document.getElementById('chartWorkspace').getBoundingClientRect();
@@ -1407,49 +1477,125 @@
       const dx = Math.abs(x2 - x1);
       const pct = ((dy / Math.max(1, canvas.height)) * 5).toFixed(2);
       const points = (dy * 0.25).toFixed(1);
-      return `${points} pts (${pct}%) | ${Math.round(dx)}px`;
+      const bars = Math.max(1, Math.round(dx / 12));
+      return `${points} pts (${pct}%) | ${bars} bars`;
+    }
+
+    function drawSelectionHandle(x, y, locked) {
+      ctx.save();
+      ctx.fillStyle = locked ? '#f59e0b' : '#ffffff';
+      ctx.strokeStyle = locked ? '#78350f' : '#2962ff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawSingleShape(s) {
+      const isSelected = s.id && s.id === selectedDrawingId;
       ctx.save();
       ctx.strokeStyle = s.color || chartSettings.drawColor || '#2962ff';
-      ctx.lineWidth = s.width || chartSettings.lineWidth || 2;
+      ctx.lineWidth = (s.width || chartSettings.lineWidth || 2) + (isSelected ? 1 : 0);
+
       if (s.type === 'line') {
         ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
+      } else if (s.type === 'ray') {
+        const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const endX = s.x1 + (dx / len) * 3000;
+        const endY = s.y1 + (dy / len) * 3000;
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(endX, endY); ctx.stroke();
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
+      } else if (s.type === 'extline') {
+        const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        ctx.beginPath();
+        ctx.moveTo(s.x1 - (dx / len) * 3000, s.y1 - (dy / len) * 3000);
+        ctx.lineTo(s.x1 + (dx / len) * 3000, s.y1 + (dy / len) * 3000);
+        ctx.stroke();
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
       } else if (s.type === 'hline') {
         ctx.setLineDash([5, 4]);
         ctx.beginPath(); ctx.moveTo(0, s.y1); ctx.lineTo(canvas.width, s.y1); ctx.stroke();
+        if (isSelected) drawSelectionHandle(canvas.width / 2, s.y1, s.locked);
+      } else if (s.type === 'hray') {
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(canvas.width, s.y1); ctx.stroke();
+        if (isSelected) drawSelectionHandle(s.x1, s.y1, s.locked);
+      } else if (s.type === 'vline') {
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(s.x1, 0); ctx.lineTo(s.x1, canvas.height); ctx.stroke();
+        if (isSelected) drawSelectionHandle(s.x1, canvas.height / 2, s.locked);
+      } else if (s.type === 'channel') {
+        const offset = 45;
+        ctx.fillStyle = 'rgba(41, 98, 255, 0.10)';
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2);
+        ctx.lineTo(s.x2, s.y2 + offset); ctx.lineTo(s.x1, s.y1 + offset);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1 + offset); ctx.lineTo(s.x2, s.y2 + offset); ctx.stroke();
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1 + offset / 2); ctx.lineTo(s.x2, s.y2 + offset / 2); ctx.stroke();
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
+      } else if (s.type === 'fib') {
+        const levels = [
+          { r: 0, c: '#787b86' },
+          { r: 0.236, c: '#f23645' },
+          { r: 0.382, c: '#ff9800' },
+          { r: 0.5, c: '#4caf50' },
+          { r: 0.618, c: '#089981' },
+          { r: 0.786, c: '#2962ff' },
+          { r: 1, c: '#787b86' }
+        ];
+        const left = Math.min(s.x1, s.x2);
+        const right = Math.max(s.x1 + 120, s.x2);
+        const h = s.y2 - s.y1;
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
+        levels.forEach(lvl => {
+          const y = s.y1 + h * lvl.r;
+          ctx.strokeStyle = lvl.c;
+          ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+          ctx.fillStyle = lvl.c;
+          ctx.fillText(lvl.r.toFixed(3), left + 4, y - 3);
+        });
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
       } else if (s.type === 'rect') {
-        ctx.fillStyle = 'rgba(41, 98, 255, 0.14)';
+        ctx.fillStyle = 'rgba(41, 98, 255, 0.15)';
         ctx.fillRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
         ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
-      } else if (s.type === 'rrbox') {
+        if (isSelected) { drawSelectionHandle(s.x1, s.y1, s.locked); drawSelectionHandle(s.x2, s.y2, s.locked); }
+      } else if (s.type === 'longbox' || s.type === 'shortbox' || s.type === 'rrbox') {
+        const isShort = s.type === 'shortbox';
         const left = Math.min(s.x1, s.x2);
-        const width = Math.max(60, Math.abs(s.x2 - s.x1));
+        const width = Math.max(85, Math.abs(s.x2 - s.x1));
         const entryY = s.y1;
-        const tpY = s.y2;
-        const rewardH = tpY - entryY;
-        const slH = -rewardH * 0.4;
+        const dist = Math.max(24, Math.abs(s.y2 - s.y1));
+        const tpY = isShort ? entryY + dist : entryY - dist;
+        const slY = isShort ? entryY - dist * 0.4 : entryY + dist * 0.4;
 
-        ctx.fillStyle = 'rgba(8, 153, 129, 0.22)';
+        ctx.fillStyle = 'rgba(8, 153, 129, 0.24)';
         ctx.strokeStyle = '#089981';
-        ctx.fillRect(left, entryY, width, rewardH);
-        ctx.strokeRect(left, entryY, width, rewardH);
+        ctx.fillRect(left, Math.min(entryY, tpY), width, Math.abs(tpY - entryY));
+        ctx.strokeRect(left, Math.min(entryY, tpY), width, Math.abs(tpY - entryY));
 
-        ctx.fillStyle = 'rgba(242, 54, 69, 0.22)';
+        ctx.fillStyle = 'rgba(242, 54, 69, 0.24)';
         ctx.strokeStyle = '#f23645';
-        ctx.fillRect(left, entryY, width, slH);
-        ctx.strokeRect(left, entryY, width, slH);
+        ctx.fillRect(left, Math.min(entryY, slY), width, Math.abs(slY - entryY));
+        ctx.strokeRect(left, Math.min(entryY, slY), width, Math.abs(slY - entryY));
 
         ctx.fillStyle = '#1e222d';
-        ctx.fillRect(left + width / 2 - 42, entryY - 10, 84, 20);
+        ctx.fillRect(left + width / 2 - 48, entryY - 10, 96, 20);
         ctx.strokeStyle = '#d1d4dc';
-        ctx.strokeRect(left + width / 2 - 42, entryY - 10, 84, 20);
+        ctx.strokeRect(left + width / 2 - 48, entryY - 10, 96, 20);
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 10px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('1 : 2.5 R:R', left + width / 2, entryY);
+        ctx.fillText(`${isShort ? 'SHORT' : 'LONG'} 1:2.5`, left + width / 2, entryY);
+        if (isSelected) { drawSelectionHandle(left, entryY, s.locked); drawSelectionHandle(left + width, tpY, s.locked); }
       } else if (s.type === 'ruler') {
         ctx.fillStyle = 'rgba(245, 158, 11, 0.14)';
         ctx.strokeStyle = '#f59e0b';
@@ -1459,36 +1605,172 @@
         const midX = (s.x1 + s.x2) / 2;
         const midY = (s.y1 + s.y2) / 2;
         ctx.fillStyle = '#1e222d';
-        ctx.fillRect(midX - 65, midY - 11, 130, 22);
-        ctx.strokeRect(midX - 65, midY - 11, 130, 22);
+        ctx.fillRect(midX - 75, midY - 11, 150, 22);
+        ctx.strokeRect(midX - 75, midY - 11, 150, 22);
         ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        ctx.font = 'bold 10px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, midX, midY);
+      } else if (s.type === 'callout') {
+        const text = s.text || 'Key Level';
+        ctx.font = 'bold 11px JetBrains Mono, monospace';
+        const w = Math.max(70, ctx.measureText(text).width + 18);
+        ctx.fillStyle = '#1e222d';
+        ctx.fillRect(s.x1, s.y1 - 24, w, 22);
+        ctx.strokeRect(s.x1, s.y1 - 24, w, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, s.x1 + 8, s.y1 - 13);
+        if (isSelected) drawSelectionHandle(s.x1, s.y1, s.locked);
+      } else if (s.type === 'arrow') {
+        ctx.fillStyle = s.color || '#089981';
+        ctx.beginPath();
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x1 - 8, s.y1 + 14);
+        ctx.lineTo(s.x1 + 8, s.y1 + 14);
+        ctx.closePath();
+        ctx.fill();
+        if (isSelected) drawSelectionHandle(s.x1, s.y1, s.locked);
       } else if (s.type === 'brush' && s.pts && s.pts.length > 1) {
         ctx.beginPath(); ctx.moveTo(s.pts[0].x, s.pts[0].y);
         for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x, s.pts[i].y);
         ctx.stroke();
+      }
+
+      if (s.locked && s.x1 !== undefined && s.y1 !== undefined) {
+        ctx.font = '11px sans-serif';
+        ctx.fillText('🔒', s.x1 + 6, Math.max(14, s.y1 - 6));
       }
       ctx.restore();
     }
 
     function redrawAllShapes() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (hideAllDrawings) return;
       chartDrawings.filter(d => d.symbol === currentSymbol).forEach(drawSingleShape);
     }
+
+    function distToSegment(px, py, x1, y1, x2, y2) {
+      const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+      if (l2 === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+    }
+
+    function hitTestDrawing(px, py) {
+      const list = chartDrawings.filter(d => d.symbol === currentSymbol);
+      for (let i = list.length - 1; i >= 0; i--) {
+        const d = list[i];
+        if (d.type === 'hline' && Math.abs(py - d.y1) <= 8) return d;
+        if (d.type === 'hray' && px >= d.x1 - 8 && Math.abs(py - d.y1) <= 8) return d;
+        if (d.type === 'vline' && Math.abs(px - d.x1) <= 8) return d;
+        if (d.type === 'callout' || d.type === 'arrow') {
+          if (Math.hypot(px - d.x1, py - d.y1) <= 28) return d;
+        }
+        if (d.type === 'brush' && d.pts) {
+          if (d.pts.some(pt => Math.hypot(px - pt.x, py - pt.y) <= 10)) return d;
+        }
+        if (d.x1 !== undefined && d.x2 !== undefined) {
+          if (distToSegment(px, py, d.x1, d.y1, d.x2, d.y2) <= 10) return d;
+          const minX = Math.min(d.x1, d.x2) - 8, maxX = Math.max(d.x1, d.x2) + 8;
+          const minY = Math.min(d.y1, d.y2) - 25, maxY = Math.max(d.y1, d.y2) + 25;
+          if (px >= minX && px <= maxX && py >= minY && py <= maxY) return d;
+        }
+      }
+      return null;
+    }
+
+    function updateSelectedContextBar() {
+      const bar = document.getElementById('selectedToolFloatingBar');
+      const item = chartDrawings.find(d => d.id === selectedDrawingId && d.symbol === currentSymbol);
+      if (!item) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('selectedToolNameLabel').textContent = (TOOL_NAMES[item.type] || item.type) + (item.locked ? ' 🔒' : '');
+      document.getElementById('selectedToolColorInput').value = item.color || '#2962ff';
+      document.getElementById('ctxLockBtn').textContent = item.locked ? '🔓 Unlock' : '🔒 Lock';
+    }
+
+    function updateObjectTreeUI() {
+      const symDrawings = chartDrawings.filter(d => d.symbol === currentSymbol);
+      const total = symDrawings.length;
+      document.getElementById('leftAppliedToolsCount').textContent = String(total);
+      document.getElementById('drawerTotalToolsBadge').textContent = String(total);
+      document.getElementById('activeToolsStatusChip').textContent = `📐 Applied Tools: ${total}`;
+
+      const breakdownEl = document.getElementById('toolsBreakdownStrip');
+      const listEl = document.getElementById('appliedToolsList');
+
+      if (total === 0) {
+        breakdownEl.textContent = 'No tools applied on ' + currentSymbol.split(':').pop();
+        listEl.innerHTML = '<div class="text-tv-muted text-center py-6 font-sans">Chart par abhi koi tool apply nahi hai. Left toolbar se koi bhi tool select karke chart par draw karein.</div>';
+        return;
+      }
+
+      const counts = {};
+      symDrawings.forEach(d => {
+        const label = TOOL_NAMES[d.type] || d.type;
+        counts[label] = (counts[label] || 0) + 1;
+      });
+      breakdownEl.innerHTML = Object.entries(counts)
+        .map(([name, c]) => `<span class="px-1.5 py-0.5 rounded bg-tv-panel border border-tv-border text-tv-text">${name}: <strong class="text-white">${c}</strong></span>`)
+        .join('');
+
+      listEl.innerHTML = symDrawings.map((item, idx) => {
+        const isSel = item.id === selectedDrawingId;
+        const label = item.text ? `${TOOL_NAMES[item.type]} ("${item.text}")` : (TOOL_NAMES[item.type] || item.type);
+        return `
+          <div class="flex items-center justify-between gap-1.5 px-2 py-1.5 rounded bg-tv-bg border ${isSel ? 'border-tv-blue' : 'border-tv-border'} hover:bg-tv-hover">
+            <button type="button" onclick="selectDrawingById(${item.id})" class="flex-1 text-left truncate text-[11px] text-white">
+              <span class="text-tv-muted">#${idx + 1}</span> ${label} ${item.locked ? '<span class="text-amber-400">🔒</span>' : ''}
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="toggleLockDrawingById(${item.id})" title="${item.locked ? 'Unlock Tool' : 'Lock Tool'}" class="px-1.5 py-0.5 rounded bg-tv-panel border border-tv-border text-[10px] text-amber-300 hover:border-amber-400">${item.locked ? 'Unlock' : 'Lock'}</button>
+              <button type="button" onclick="deleteDrawingById(${item.id})" title="Delete Tool" class="px-1.5 py-0.5 rounded bg-tv-red/20 border border-tv-red/40 text-[10px] text-tv-red hover:bg-tv-red hover:text-white">Del</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectDrawingById = function(id) {
+      selectedDrawingId = id;
+      redrawAllShapes();
+      updateObjectTreeUI();
+      updateSelectedContextBar();
+    };
+
+    window.toggleLockDrawingById = function(id) {
+      chartDrawings = chartDrawings.map(d => d.id === id ? Object.assign({}, d, { locked: !d.locked }) : d);
+      saveDrawings();
+      redrawAllShapes();
+    };
+
+    window.deleteDrawingById = function(id) {
+      chartDrawings = chartDrawings.filter(d => d.id !== id);
+      if (selectedDrawingId === id) selectedDrawingId = null;
+      saveDrawings();
+      redrawAllShapes();
+    };
 
     function setDrawTool(tool) {
       drawTool = tool;
       document.querySelectorAll('.tv-draw-btn').forEach(b => b.classList.toggle('tool-active', b.dataset.drawtool === tool));
       const pill = document.getElementById('drawingModePill');
+      const hasDrawings = chartDrawings.some(d => d.symbol === currentSymbol);
       if (tool === 'cursor') {
-        canvas.classList.add('pointer-events-none'); canvas.style.cursor = 'default'; pill.classList.add('hidden');
+        canvas.classList.toggle('pointer-events-none', !hasDrawings);
+        canvas.style.cursor = hasDrawings ? 'pointer' : 'default';
+        pill.classList.add('hidden');
       } else {
-        canvas.classList.remove('pointer-events-none'); canvas.style.cursor = 'crosshair';
-        const names = { line: 'Trendline', hline: 'Horizontal Line', rect: 'Order Block Zone', rrbox: 'Long / Short R:R Box', ruler: 'Price & Pip Ruler', brush: 'Freehand Brush' };
-        document.getElementById('drawingModeText').textContent = 'Tool: ' + (names[tool] || tool);
+        canvas.classList.remove('pointer-events-none');
+        canvas.style.cursor = 'crosshair';
+        document.getElementById('drawingModeText').textContent = 'Tool: ' + (TOOL_NAMES[tool] || tool);
         pill.classList.remove('hidden');
       }
     }
@@ -1497,54 +1779,254 @@
     document.getElementById('exitDrawModeBtn').addEventListener('click', () => setDrawTool('cursor'));
 
     canvas.addEventListener('mousedown', (e) => {
-      if (drawTool === 'cursor') return;
       const rect = canvas.getBoundingClientRect();
-      startX = e.clientX - rect.left; startY = e.clientY - rect.top;
-      if (drawTool === 'hline') {
-        chartDrawings.push({ symbol: currentSymbol, type: 'hline', y1: startY, color: chartSettings.drawColor, width: chartSettings.lineWidth });
-        localStorage.setItem('pipscopetrade1_drawings', JSON.stringify(chartDrawings));
-        redrawAllShapes(); return;
+      const rawX = e.clientX - rect.left;
+      const rawY = e.clientY - rect.top;
+
+      if (drawTool === 'cursor') {
+        const hit = hitTestDrawing(rawX, rawY);
+        selectedDrawingId = hit ? hit.id : null;
+        if (hit && !hit.locked) {
+          isDraggingSelected = true;
+          dragLastX = rawX;
+          dragLastY = rawY;
+        }
+        redrawAllShapes();
+        updateObjectTreeUI();
+        updateSelectedContextBar();
+        return;
       }
+
+      const pt = snapPoint(rawX, rawY);
+      startX = pt.x; startY = pt.y;
+      const newId = Date.now() + Math.floor(Math.random() * 1000);
+
+      if (drawTool === 'hline' || drawTool === 'hray' || drawTool === 'vline' || drawTool === 'arrow') {
+        chartDrawings.push({ id: newId, locked: false, symbol: currentSymbol, type: drawTool, x1: startX, y1: startY, color: chartSettings.drawColor, width: chartSettings.lineWidth });
+        selectedDrawingId = newId;
+        saveDrawings();
+        redrawAllShapes();
+        setDrawTool('cursor');
+        return;
+      }
+
+      if (drawTool === 'callout') {
+        const label = prompt('Enter Callout Note Text:', 'Order Block / Liquidity');
+        if (label !== null) {
+          chartDrawings.push({ id: newId, locked: false, symbol: currentSymbol, type: 'callout', x1: startX, y1: startY, text: label.trim() || 'Note', color: chartSettings.drawColor, width: chartSettings.lineWidth });
+          selectedDrawingId = newId;
+          saveDrawings();
+          redrawAllShapes();
+        }
+        setDrawTool('cursor');
+        return;
+      }
+
       isDrawing = true;
       currentBrushPts = [{ x: startX, y: startY }];
     });
 
     canvas.addEventListener('mousemove', (e) => {
-      if (!isDrawing || drawTool === 'cursor') return;
       const rect = canvas.getBoundingClientRect();
-      const curX = e.clientX - rect.left; const curY = e.clientY - rect.top;
+      const rawX = e.clientX - rect.left;
+      const rawY = e.clientY - rect.top;
+
+      if (drawTool === 'cursor' && isDraggingSelected && selectedDrawingId) {
+        const item = chartDrawings.find(d => d.id === selectedDrawingId);
+        if (item && !item.locked) {
+          const dx = rawX - dragLastX;
+          const dy = rawY - dragLastY;
+          dragLastX = rawX;
+          dragLastY = rawY;
+          if (item.x1 !== undefined) item.x1 += dx;
+          if (item.y1 !== undefined) item.y1 += dy;
+          if (item.x2 !== undefined) item.x2 += dx;
+          if (item.y2 !== undefined) item.y2 += dy;
+          if (item.pts) item.pts = item.pts.map(p => ({ x: p.x + dx, y: p.y + dy }));
+          redrawAllShapes();
+        }
+        return;
+      }
+
+      if (!isDrawing || drawTool === 'cursor') return;
+      const pt = snapPoint(rawX, rawY);
       redrawAllShapes();
       if (drawTool === 'brush') {
-        currentBrushPts.push({ x: curX, y: curY });
+        currentBrushPts.push({ x: pt.x, y: pt.y });
         drawSingleShape({ type: 'brush', pts: currentBrushPts, color: chartSettings.drawColor, width: chartSettings.lineWidth });
       } else {
-        drawSingleShape({ type: drawTool, x1: startX, y1: startY, x2: curX, y2: curY, color: chartSettings.drawColor, width: chartSettings.lineWidth });
+        drawSingleShape({ type: drawTool, x1: startX, y1: startY, x2: pt.x, y2: pt.y, color: chartSettings.drawColor, width: chartSettings.lineWidth });
       }
     });
 
     canvas.addEventListener('mouseup', (e) => {
+      if (isDraggingSelected) {
+        isDraggingSelected = false;
+        saveDrawings();
+        return;
+      }
       if (!isDrawing) return;
       isDrawing = false;
       const rect = canvas.getBoundingClientRect();
-      const endX = e.clientX - rect.left; const endY = e.clientY - rect.top;
-      if (drawTool === 'brush') chartDrawings.push({ symbol: currentSymbol, type: 'brush', pts: currentBrushPts, color: chartSettings.drawColor, width: chartSettings.lineWidth });
-      else chartDrawings.push({ symbol: currentSymbol, type: drawTool, x1: startX, y1: startY, x2: endX, y2: endY, color: chartSettings.drawColor, width: chartSettings.lineWidth });
-      localStorage.setItem('pipscopetrade1_drawings', JSON.stringify(chartDrawings));
+      const pt = snapPoint(e.clientX - rect.left, e.clientY - rect.top);
+      const newId = Date.now() + Math.floor(Math.random() * 1000);
+      if (drawTool === 'brush') {
+        chartDrawings.push({ id: newId, locked: false, symbol: currentSymbol, type: 'brush', pts: currentBrushPts, color: chartSettings.drawColor, width: chartSettings.lineWidth });
+      } else {
+        chartDrawings.push({ id: newId, locked: false, symbol: currentSymbol, type: drawTool, x1: startX, y1: startY, x2: pt.x, y2: pt.y, color: chartSettings.drawColor, width: chartSettings.lineWidth });
+      }
+      selectedDrawingId = newId;
+      saveDrawings();
+      redrawAllShapes();
+      setDrawTool('cursor');
+    });
+
+    // Magnet Mode Toggle
+    document.getElementById('toggleMagnetBtn').addEventListener('click', function() {
+      magnetEnabled = !magnetEnabled;
+      this.classList.toggle('tool-active', magnetEnabled);
+    });
+
+    // Hide / Show All Drawings
+    document.getElementById('hideAllDrawingsBtn').addEventListener('click', function() {
+      hideAllDrawings = !hideAllDrawings;
+      this.classList.toggle('tool-active', hideAllDrawings);
       redrawAllShapes();
     });
 
+    // Object Tree Drawer Toggle
+    function toggleObjectTree(force) {
+      const drawer = document.getElementById('objectTreeDrawer');
+      const show = force !== undefined ? force : drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !show);
+      if (show) updateObjectTreeUI();
+    }
+    document.getElementById('toggleObjectTreeBtn').addEventListener('click', () => toggleObjectTree());
+    document.getElementById('activeToolsStatusChip').addEventListener('click', () => toggleObjectTree());
+    document.getElementById('closeObjectTreeBtn').addEventListener('click', () => toggleObjectTree(false));
+
+    // Lock / Unlock Selected & All
+    document.getElementById('lockSelectedBtn').addEventListener('click', () => {
+      if (!selectedDrawingId) { alert('Pehle kisi drawing ko click karke select karein ya Object Tree (📋) se lock karein.'); return; }
+      toggleLockDrawingById(selectedDrawingId);
+    });
+    document.getElementById('ctxLockBtn').addEventListener('click', () => {
+      if (selectedDrawingId) toggleLockDrawingById(selectedDrawingId);
+    });
+
+    function setAllDrawingsLock(lockState) {
+      chartDrawings = chartDrawings.map(d => d.symbol === currentSymbol ? Object.assign({}, d, { locked: lockState }) : d);
+      saveDrawings();
+      redrawAllShapes();
+    }
+    document.getElementById('lockAllDrawingsBtn').addEventListener('click', function() {
+      const symItems = chartDrawings.filter(d => d.symbol === currentSymbol);
+      if (!symItems.length) return;
+      const shouldLock = !symItems.every(d => d.locked);
+      setAllDrawingsLock(shouldLock);
+      this.classList.toggle('tool-active', shouldLock);
+    });
+    document.getElementById('drawerLockAllBtn').addEventListener('click', () => setAllDrawingsLock(true));
+    document.getElementById('drawerUnlockAllBtn').addEventListener('click', () => setAllDrawingsLock(false));
+
+    // Context Bar Color, Clone, Delete, Deselect
+    document.getElementById('selectedToolColorInput').addEventListener('input', function() {
+      if (!selectedDrawingId) return;
+      chartDrawings = chartDrawings.map(d => d.id === selectedDrawingId ? Object.assign({}, d, { color: this.value }) : d);
+      saveDrawings();
+      redrawAllShapes();
+    });
+
+    document.getElementById('ctxDuplicateBtn').addEventListener('click', () => {
+      const orig = chartDrawings.find(d => d.id === selectedDrawingId);
+      if (!orig) return;
+      const clone = JSON.parse(JSON.stringify(orig));
+      clone.id = Date.now() + Math.floor(Math.random() * 1000);
+      clone.locked = false;
+      if (clone.x1 !== undefined) clone.x1 += 18;
+      if (clone.y1 !== undefined) clone.y1 += 18;
+      if (clone.x2 !== undefined) clone.x2 += 18;
+      if (clone.y2 !== undefined) clone.y2 += 18;
+      if (clone.pts) clone.pts = clone.pts.map(p => ({ x: p.x + 18, y: p.y + 18 }));
+      chartDrawings.push(clone);
+      selectedDrawingId = clone.id;
+      saveDrawings();
+      redrawAllShapes();
+    });
+
+    document.getElementById('ctxDeleteBtn').addEventListener('click', () => {
+      if (selectedDrawingId) deleteDrawingById(selectedDrawingId);
+    });
+    document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+      if (selectedDrawingId) deleteDrawingById(selectedDrawingId);
+      else alert('Delete karne ke liye pehle chart par kisi drawing par click karke select karein.');
+    });
+    document.getElementById('ctxDeselectBtn').addEventListener('click', () => {
+      selectedDrawingId = null;
+      redrawAllShapes();
+      updateObjectTreeUI();
+      updateSelectedContextBar();
+    });
+
+    // Undo & Delete All
     document.getElementById('undoDrawingBtn').addEventListener('click', () => {
       for (let i = chartDrawings.length - 1; i >= 0; i--) {
-        if (chartDrawings[i].symbol === currentSymbol) { chartDrawings.splice(i, 1); break; }
+        if (chartDrawings[i].symbol === currentSymbol) {
+          if (chartDrawings[i].id === selectedDrawingId) selectedDrawingId = null;
+          chartDrawings.splice(i, 1);
+          break;
+        }
       }
-      localStorage.setItem('pipscopetrade1_drawings', JSON.stringify(chartDrawings));
+      saveDrawings();
       redrawAllShapes();
     });
 
-    document.getElementById('clearDrawingsBtn').addEventListener('click', () => {
+    function deleteAllCurrentSymbolDrawings() {
+      const hasAny = chartDrawings.some(d => d.symbol === currentSymbol);
+      if (!hasAny) return;
       chartDrawings = chartDrawings.filter(d => d.symbol !== currentSymbol);
-      localStorage.setItem('pipscopetrade1_drawings', JSON.stringify(chartDrawings));
+      selectedDrawingId = null;
+      saveDrawings();
       redrawAllShapes();
+      setDrawTool('cursor');
+    }
+    document.getElementById('clearDrawingsBtn').addEventListener('click', deleteAllCurrentSymbolDrawings);
+    document.getElementById('drawerDeleteAllBtn').addEventListener('click', deleteAllCurrentSymbolDrawings);
+
+    // =========================================================
+    // SHORTCUTS MODAL (?) & KEYBOARD CONTROLS
+    // =========================================================
+    function toggleShortcutsModal(force) {
+      const m = document.getElementById('shortcutsModal');
+      const show = force !== undefined ? force : m.classList.contains('hidden');
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+    }
+    document.getElementById('openShortcutsModalBtn').addEventListener('click', () => toggleShortcutsModal(true));
+    document.getElementById('closeShortcutsModalBtn').addEventListener('click', () => toggleShortcutsModal(false));
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'Escape') {
+        selectedDrawingId = null;
+        setDrawTool('cursor');
+        redrawAllShapes();
+        updateObjectTreeUI();
+        updateSelectedContextBar();
+        toggleShortcutsModal(false);
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedDrawingId) {
+        e.preventDefault();
+        deleteDrawingById(selectedDrawingId);
+      }
+      if (e.altKey && e.key.toLowerCase() === 'l' && selectedDrawingId) {
+        e.preventDefault();
+        toggleLockDrawingById(selectedDrawingId);
+      }
+      if (e.key === '?') toggleShortcutsModal();
+      if (e.altKey && e.key.toLowerCase() === 'r') document.getElementById('toggleReplayBtn').click();
+      if (e.altKey && e.key.toLowerCase() === 'n') document.getElementById('openScratchpadBtn').click();
+      if (e.altKey && e.key.toLowerCase() === 'f') document.getElementById('toggleFullChartBtn').click();
     });
 
     // =========================================================
@@ -1628,7 +2110,7 @@
         upgradeBtn.className = 'px-2 py-1 text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-black rounded shadow';
         document.getElementById('activeStudiesCount').textContent = activeStudies.length + '/1 Free Study';
       }
-      updateCalculator(); updatePropGuard(); renderJournal(); renderAlerts(); renderWatchlist();
+      updateCalculator(); updatePropGuard(); renderJournal(); renderAlerts(); renderWatchlist(); updateObjectTreeUI();
     }
 
     async function syncUserToCloud() {
@@ -1811,6 +2293,7 @@
 
     window.setActiveSymbol = function(sym) {
       currentSymbol = sym;
+      selectedDrawingId = null;
       ohlcCandle = { o: null, h: null, l: null, c: null };
       replayAnchorPrice = null;
       const shortSym = sym.split(':').pop();
@@ -1824,7 +2307,10 @@
         b.classList.toggle('bg-tv-bg', !match); b.classList.toggle('text-tv-text', !match);
       });
       loadChartWidget();
+      setDrawTool('cursor');
       redrawAllShapes();
+      updateObjectTreeUI();
+      updateSelectedContextBar();
     };
 
     function loadChartWidget() {
@@ -1877,13 +2363,6 @@
     document.getElementById('toggleIndicatorBarBtn').addEventListener('click', () => document.getElementById('indicatorBar').classList.toggle('hidden'));
     document.getElementById('hideIndicatorBarBtn').addEventListener('click', () => document.getElementById('indicatorBar').classList.add('hidden'));
     document.getElementById('toggleSidebarBtn').addEventListener('click', () => { document.getElementById('rightSidebar').classList.toggle('hidden'); setTimeout(resizeDrawCanvas, 50); });
-
-    document.querySelectorAll('.tv-left-tool').forEach(btn => btn.addEventListener('click', function() {
-      const qt = this.dataset.quicktool;
-      if (qt === 'calc') { document.getElementById('rightSidebar').classList.remove('hidden'); switchRightTool('calc'); }
-      if (qt === 'prop') { document.getElementById('rightSidebar').classList.remove('hidden'); switchRightTool('prop'); }
-      if (qt === 'alert') { document.getElementById('openAlertModalBtn').click(); }
-    }));
 
     document.getElementById('toggleFullChartBtn').addEventListener('click', function() {
       const side = document.getElementById('rightSidebar'); const bot = document.getElementById('bottomPanel');
@@ -2184,6 +2663,7 @@
       setTimeout(resizeDrawCanvas, 150);
       await checkGoogleSheetApproval();
       refreshAllUI();
+      setDrawTool('cursor');
     });
   </script>
 </body>
