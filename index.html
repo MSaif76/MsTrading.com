@@ -60,7 +60,6 @@
     ::-webkit-scrollbar-track { background: var(--bg-main); }
     ::-webkit-scrollbar-thumb { background: #2a2e39; border-radius: 3px; }
     .active-study { background-color: rgba(41, 98, 255, 0.22); border-color: #2962ff; color: #ffffff; }
-    .tool-active { background-color: rgba(41, 98, 255, 0.25) !important; color: #2962ff !important; outline: 1px solid #2962ff; }
     .grid-overlay-bg {
       background-image: linear-gradient(to right, rgba(120, 123, 134, 0.08) 1px, transparent 1px),
                         linear-gradient(to bottom, rgba(120, 123, 134, 0.08) 1px, transparent 1px);
@@ -201,7 +200,6 @@
       <span id="liveStrategySignalBadge" class="hidden px-2 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-bold">Strategy: Ready</span>
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button type="button" id="toggleFavBarBtn" title="Show/Hide Floating Favorite Drawing Bar" class="px-1.5 py-0.2 rounded bg-tv-panel border border-tv-border text-amber-300 hover:text-white">★ Fav Bar</button>
       <button type="button" id="toggleFullChartBtn" title="Fullscreen Chart (Alt+F)" class="px-1.5 py-0.2 rounded bg-tv-panel border border-tv-border text-sky-400 hover:text-white">⛶ Full</button>
       <span class="text-tv-muted">Bar Close:</span>
       <span id="barCountdownTimer" class="px-1.5 py-0.2 rounded bg-tv-blue/20 text-tv-blue font-bold">00:00</span>
@@ -210,114 +208,8 @@
 
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex min-h-0 overflow-hidden relative">
-
-    <!-- TRADINGVIEW-STYLE LEFT DRAWING TOOLBAR -->
-    <nav id="tvLeftDrawRail" class="w-11 bg-tv-panel border-r border-tv-border flex flex-col items-center py-1.5 gap-1 shrink-0 z-30 overflow-y-auto no-scrollbar">
-      <button type="button" data-drawtool="cursor" title="Crosshair & Select (Esc)" class="tv-tool-btn tool-active w-8 h-7 rounded flex items-center justify-center text-sm text-tv-text hover:bg-tv-hover shrink-0">╋</button>
-      <button type="button" data-drawtool="line" title="Trend Line" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-sm text-tv-text hover:bg-tv-hover shrink-0">╱</button>
-      <button type="button" data-drawtool="fib" title="Fib Retracement" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-[10px] font-mono font-bold text-tv-text hover:bg-tv-hover shrink-0">Fib</button>
-      <button type="button" data-drawtool="channel" title="Parallel Channel" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-sm text-tv-text hover:bg-tv-hover shrink-0">⫽</button>
-      <button type="button" data-drawtool="longshort" title="Long & Short Position Box" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-[10px] font-mono font-bold text-tv-text hover:bg-tv-hover shrink-0">L/S</button>
-      <button type="button" data-drawtool="rect" title="Rectangle / Zone" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-sm text-tv-text hover:bg-tv-hover shrink-0">▭</button>
-      <button type="button" data-drawtool="text" title="Text Label" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-sm font-serif text-tv-text hover:bg-tv-hover shrink-0">T</button>
-      <button type="button" data-drawtool="emoji" title="Emoji / Marker" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-sm text-tv-text hover:bg-tv-hover shrink-0">☺</button>
-
-      <div class="w-6 border-t border-tv-border my-0.5 shrink-0"></div>
-
-      <button type="button" data-drawtool="pricerange" title="Price & Date Range" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-xs font-mono text-tv-text hover:bg-tv-hover shrink-0">|✦|</button>
-      <button type="button" data-drawtool="ruler" title="Measure Ruler" class="tv-tool-btn w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">📏</button>
-      <button type="button" id="zoomInBtn" title="Zoom In" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">🔍</button>
-
-      <div class="w-6 border-t border-tv-border my-0.5 shrink-0"></div>
-
-      <button type="button" id="magnetToggleBtn" title="Magnet Mode (Snap)" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">🧲</button>
-      <button type="button" id="stayDrawModeBtn" title="Stay in Drawing Mode" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">✎🔒</button>
-      <button type="button" id="openLockMenuBtn" title="Lock Drawings / Indicators / All" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">🔓</button>
-      <button type="button" id="openHideMenuBtn" title="Hide Drawings / Indicators / Positions / All" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">👁</button>
-      <button type="button" id="openRemoveMenuBtn" title="Remove Drawings / Indicators / Both" class="w-8 h-7 rounded flex items-center justify-center text-xs text-tv-text hover:bg-tv-hover shrink-0">🗑</button>
-
-      <div class="w-6 border-t border-tv-border my-0.5 shrink-0"></div>
-
-      <button type="button" id="railFavToggleBtn" title="Toggle Favorite Tools Bar" class="w-8 h-8 rounded-lg bg-tv-deep border border-tv-border flex items-center justify-center text-sm text-white hover:border-tv-blue shrink-0">☆</button>
-    </nav>
-
-    <!-- LOCK MENU POPOVER -->
-    <div id="tvLockMenuPopover" class="hidden fixed left-12 bottom-28 z-50 w-44 bg-white text-slate-900 rounded-lg shadow-2xl border border-slate-200 py-1.5 text-xs font-medium">
-      <button type="button" id="menuLockDrawings" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Lock drawings</span><span id="lockDrawingsTick" class="text-emerald-600 font-bold"></span>
-      </button>
-      <button type="button" id="menuLockIndicators" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Lock indicators</span><span id="lockIndicatorsTick" class="text-emerald-600 font-bold"></span>
-      </button>
-      <button type="button" id="menuLockAll" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Lock all</span><span id="lockAllTick" class="text-emerald-600 font-bold"></span>
-      </button>
-    </div>
-
-    <!-- HIDE MENU POPOVER -->
-    <div id="tvHideMenuPopover" class="hidden fixed left-12 bottom-20 z-50 w-56 bg-white text-slate-900 rounded-lg shadow-2xl border border-slate-200 py-1.5 text-xs font-medium">
-      <button type="button" id="menuHideDrawings" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Hide drawings</span><span id="hideDrawingsTick" class="text-emerald-600 font-bold"></span>
-      </button>
-      <button type="button" id="menuHideIndicators" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Hide indicators</span><span id="hideIndicatorsTick" class="text-emerald-600 font-bold"></span>
-      </button>
-      <button type="button" id="menuHidePositions" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Hide positions and orders</span><span id="hidePositionsTick" class="text-emerald-600 font-bold"></span>
-      </button>
-      <button type="button" id="menuHideAll" class="w-full text-left px-3 py-2 hover:bg-slate-100 flex items-center justify-between">
-        <span>Hide all</span><span id="hideAllTick" class="text-emerald-600 font-bold"></span>
-      </button>
-    </div>
-
-    <!-- REMOVE / TRASH MENU POPOVER -->
-    <div id="tvRemoveMenuPopover" class="hidden fixed left-12 bottom-12 z-50 w-64 bg-white text-slate-900 rounded-lg shadow-2xl border border-slate-200 py-1.5 text-xs font-medium">
-      <button type="button" id="menuRemoveDrawings" class="w-full text-left px-3 py-2 hover:bg-slate-100">
-        Remove <span id="remDrawingsCount" class="font-bold">0</span> drawings
-      </button>
-      <button type="button" id="menuRemoveIndicators" class="w-full text-left px-3 py-2 hover:bg-slate-100">
-        Remove <span id="remIndicatorsCount" class="font-bold">0</span> indicators
-      </button>
-      <button type="button" id="menuRemoveBoth" class="w-full text-left px-3 py-2 hover:bg-slate-100">
-        Remove <span id="remBothDrawingsCount" class="font-bold">0</span> drawings &amp; <span id="remBothIndicatorsCount" class="font-bold">0</span> indicators
-      </button>
-      <div class="border-t border-slate-200 my-1"></div>
-      <div class="px-3 py-2 flex items-center justify-between">
-        <span>Always remove locked drawings</span>
-        <input id="alwaysRemoveLockedToggle" type="checkbox" class="accent-slate-900 w-4 h-4 cursor-pointer" />
-      </div>
-    </div>
-
-    <!-- CHART AREA -->
+    <!-- CHART AREA (NATIVE TRADINGVIEW WIDGET WITH TRADINGVIEW SIDEBAR) -->
     <main id="chartWorkspace" class="flex-1 grid grid-cols-1 grid-rows-1 min-w-0 bg-tv-bg relative">
-
-      <!-- FLOATING FAVORITE DRAWING BAR (VISIBLE BY DEFAULT) -->
-      <div id="floatingFavDrawBar" style="top: 52px; left: 165px;" class="fixed z-40 bg-white text-slate-800 border border-slate-200 rounded-xl shadow-2xl px-2 py-1 flex items-center gap-1 text-xs">
-        <span id="favDragHandle" title="Drag Bar" class="cursor-move text-slate-400 hover:text-slate-700 px-1 select-none">⋮⋮</span>
-        <button type="button" data-drawtool="longshort" title="Long / Short Position" class="tv-tool-btn px-2 py-1 rounded hover:bg-slate-100 font-mono font-bold text-slate-800">L/S</button>
-        <button type="button" data-drawtool="line" title="Trend Line" class="tv-tool-btn px-2 py-1 rounded hover:bg-slate-100 text-slate-800">╱</button>
-        <button type="button" data-drawtool="rect" title="Rectangle" class="tv-tool-btn px-2 py-1 rounded hover:bg-slate-100 text-slate-800">▭</button>
-        <button type="button" data-drawtool="fib" title="Fibonacci" class="tv-tool-btn px-2 py-1 rounded hover:bg-slate-100 font-mono text-[10px] font-bold text-slate-800">Fib</button>
-        <button type="button" data-drawtool="ruler" title="Measure" class="tv-tool-btn px-2 py-1 rounded hover:bg-slate-100 text-slate-800">📏</button>
-        <button type="button" id="closeFavBarBtn" title="Hide Favorite Bar" class="text-slate-400 hover:text-slate-800 px-1">✕</button>
-      </div>
-
-      <!-- LIVE SELL / BUY QUICK BUTTONS OVERLAY -->
-      <div id="quickBuySellBar" class="hidden fixed top-28 left-16 z-30 flex items-center gap-2 font-mono text-[11px] select-none">
-        <button type="button" id="quickSellBtn" class="bg-white hover:bg-rose-50 text-rose-600 border border-rose-500 rounded px-2.5 py-1 shadow flex flex-col items-center leading-tight">
-          <strong id="quickSellPrice" class="text-xs font-bold">3,627.75</strong>
-          <span class="text-[9px] font-semibold">SELL</span>
-        </button>
-        <span id="quickSpreadLabel" class="text-slate-400 font-semibold text-[10px]">60.0</span>
-        <button type="button" id="quickBuyBtn" class="bg-white hover:bg-blue-50 text-blue-600 border border-blue-500 rounded px-2.5 py-1 shadow flex flex-col items-center leading-tight">
-          <strong id="quickBuyPrice" class="text-xs font-bold">3,628.35</strong>
-          <span class="text-[9px] font-semibold">BUY</span>
-        </button>
-      </div>
-
-      <!-- OVERLAY DRAWING CANVAS -->
-      <canvas id="chartDrawCanvas" class="absolute inset-0 w-full h-full z-20 pointer-events-none"></canvas>
-
       <!-- BAR REPLAY FLOATING BAR WITH CUT START POINT -->
       <div id="replayControlBar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 bg-tv-panel/95 backdrop-blur border border-amber-500/50 rounded-full px-3 py-1.5 shadow-2xl flex items-center gap-2 font-mono text-xs">
         <span class="text-amber-300 font-bold">REPLAY</span>
@@ -633,7 +525,7 @@
       <span>pipscopetrade1 Terminal</span>
       <button type="button" id="footerShowBottomBtn" class="text-tv-blue hover:underline font-semibold">▲ Show Journal & Panel</button>
     </div>
-    <span>Press ? for Shortcuts • Esc = Cursor • Alt+R = Replay • Alt+N = Notes • Alt+F = Fullscreen</span>
+    <span>Press ? for Shortcuts • Alt+R = Replay • Alt+N = Notes • Alt+F = Fullscreen</span>
   </footer>
 
   <!-- SHORTCUTS MODAL -->
@@ -644,7 +536,6 @@
         <button type="button" id="closeShortcutsModalBtn" class="text-tv-muted hover:text-white text-lg">✕</button>
       </div>
       <div class="p-4 space-y-2 text-xs font-mono">
-        <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Exit Tool / Return to Cursor</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Esc</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Toggle Bar Replay Mode</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + R</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Open Quick Notes Scratchpad</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + N</kbd></div>
         <div class="flex justify-between py-1 border-b border-tv-border/50"><span class="text-tv-muted">Toggle Fullscreen Chart</span><kbd class="px-2 py-0.5 bg-tv-deep border border-tv-border rounded text-white">Alt + F</kbd></div>
@@ -865,301 +756,6 @@
     let scratchpadText = localStorage.getItem('pipscopetrade1_notes') || '';
     const livePrices = {};
     const priceHistory = {};
-
-    const canvas = document.getElementById('chartDrawCanvas');
-    const ctx = canvas.getContext('2d');
-    let activeDrawTool = 'cursor';
-    let isDrawing = false;
-    let startX = 0, startY = 0;
-    let brushPts = [];
-    let zoomScale = 1;
-
-    let magnetSnap = false;
-    let stayInDrawMode = false;
-    let alwaysRemoveLocked = false;
-
-    let lockState = { drawings: false, indicators: false, all: false };
-    let hideState = { drawings: false, indicators: false, positions: false, all: false };
-
-    let chartDrawings = JSON.parse(localStorage.getItem('pipscopetrade1_tv_drawings') || '[]');
-
-    function saveTvDrawings() {
-      localStorage.setItem('pipscopetrade1_tv_drawings', JSON.stringify(chartDrawings));
-      syncMenuCounts();
-    }
-
-    function syncMenuCounts() {
-      const dCount = chartDrawings.filter(d => d.symbol === currentSymbol).length;
-      const iCount = activeStudies.length;
-      document.getElementById('remDrawingsCount').textContent = String(dCount);
-      document.getElementById('remIndicatorsCount').textContent = String(iCount);
-      document.getElementById('remBothDrawingsCount').textContent = String(dCount);
-      document.getElementById('remBothIndicatorsCount').textContent = String(iCount);
-
-      document.getElementById('lockDrawingsTick').textContent = lockState.drawings ? '✓' : '';
-      document.getElementById('lockIndicatorsTick').textContent = lockState.indicators ? '✓' : '';
-      document.getElementById('lockAllTick').textContent = lockState.all ? '✓' : '';
-
-      document.getElementById('hideDrawingsTick').textContent = hideState.drawings ? '✓' : '';
-      document.getElementById('hideIndicatorsTick').textContent = hideState.indicators ? '✓' : '';
-      document.getElementById('hidePositionsTick').textContent = hideState.positions ? '✓' : '';
-      document.getElementById('hideAllTick').textContent = hideState.all ? '✓' : '';
-    }
-
-    function closeAllRailPopovers() {
-      ['tvLockMenuPopover', 'tvHideMenuPopover', 'tvRemoveMenuPopover'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-    }
-
-    function toggleRailPopover(id) {
-      const el = document.getElementById(id);
-      const wasHidden = el.classList.contains('hidden');
-      closeAllRailPopovers();
-      syncMenuCounts();
-      if (wasHidden) el.classList.remove('hidden');
-    }
-
-    document.getElementById('openLockMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleRailPopover('tvLockMenuPopover'); });
-    document.getElementById('openHideMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleRailPopover('tvHideMenuPopover'); });
-    document.getElementById('openRemoveMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleRailPopover('tvRemoveMenuPopover'); });
-    document.addEventListener('click', () => closeAllRailPopovers());
-    ['tvLockMenuPopover', 'tvHideMenuPopover', 'tvRemoveMenuPopover'].forEach(id => {
-      document.getElementById(id).addEventListener('click', (e) => e.stopPropagation());
-    });
-
-    document.getElementById('menuLockDrawings').addEventListener('click', () => {
-      lockState.drawings = !lockState.drawings;
-      chartDrawings = chartDrawings.map(d => d.symbol === currentSymbol ? Object.assign({}, d, { locked: lockState.drawings }) : d);
-      saveTvDrawings(); redrawTvDrawings();
-    });
-    document.getElementById('menuLockIndicators').addEventListener('click', () => {
-      lockState.indicators = !lockState.indicators;
-      syncMenuCounts();
-    });
-    document.getElementById('menuLockAll').addEventListener('click', () => {
-      lockState.all = !lockState.all;
-      lockState.drawings = lockState.all;
-      lockState.indicators = lockState.all;
-      chartDrawings = chartDrawings.map(d => d.symbol === currentSymbol ? Object.assign({}, d, { locked: lockState.all }) : d);
-      saveTvDrawings(); redrawTvDrawings();
-    });
-
-    function applyHideStates() {
-      const hideDraw = hideState.all || hideState.drawings;
-      const hideInd = hideState.all || hideState.indicators;
-      const hidePos = hideState.all || hideState.positions;
-
-      canvas.classList.toggle('hidden', hideDraw);
-      document.getElementById('indicatorBar').classList.toggle('hidden', hideInd || !chartSettings.showStudies);
-      document.getElementById('quickBuySellBar').classList.toggle('hidden', hidePos);
-      syncMenuCounts();
-    }
-
-    document.getElementById('menuHideDrawings').addEventListener('click', () => { hideState.drawings = !hideState.drawings; if (!hideState.drawings) hideState.all = false; applyHideStates(); });
-    document.getElementById('menuHideIndicators').addEventListener('click', () => { hideState.indicators = !hideState.indicators; if (!hideState.indicators) hideState.all = false; applyHideStates(); });
-    document.getElementById('menuHidePositions').addEventListener('click', () => { hideState.positions = !hideState.positions; if (!hideState.positions) hideState.all = false; applyHideStates(); });
-    document.getElementById('menuHideAll').addEventListener('click', () => {
-      const next = !hideState.all;
-      hideState = { drawings: next, indicators: next, positions: next, all: next };
-      applyHideStates();
-    });
-
-    document.getElementById('alwaysRemoveLockedToggle').addEventListener('change', function() {
-      alwaysRemoveLocked = this.checked;
-    });
-
-    function removeCurrentSymbolDrawings() {
-      chartDrawings = chartDrawings.filter(d => {
-        if (d.symbol !== currentSymbol) return true;
-        if (d.locked && !alwaysRemoveLocked) return true;
-        return false;
-      });
-      saveTvDrawings();
-      redrawTvDrawings();
-    }
-
-    function removeCurrentIndicators() {
-      if (lockState.indicators && !lockState.all) return;
-      activeStudies = [];
-      document.querySelectorAll('.study-btn').forEach(b => b.classList.remove('active-study'));
-      loadChartWidget();
-      syncMenuCounts();
-    }
-
-    document.getElementById('menuRemoveDrawings').addEventListener('click', () => { removeCurrentSymbolDrawings(); closeAllRailPopovers(); });
-    document.getElementById('menuRemoveIndicators').addEventListener('click', () => { removeCurrentIndicators(); closeAllRailPopovers(); });
-    document.getElementById('menuRemoveBoth').addEventListener('click', () => { removeCurrentSymbolDrawings(); removeCurrentIndicators(); closeAllRailPopovers(); });
-
-    document.getElementById('magnetToggleBtn').addEventListener('click', function() {
-      magnetSnap = !magnetSnap;
-      this.classList.toggle('tool-active', magnetSnap);
-    });
-    document.getElementById('stayDrawModeBtn').addEventListener('click', function() {
-      stayInDrawMode = !stayInDrawMode;
-      this.classList.toggle('tool-active', stayInDrawMode);
-    });
-    document.getElementById('zoomInBtn').addEventListener('click', () => {
-      zoomScale = Math.min(1.6, +(zoomScale + 0.1).toFixed(2));
-      document.getElementById('tv_chart_container').style.transform = `scale(${zoomScale})`;
-      document.getElementById('tv_chart_container').style.transformOrigin = 'center center';
-    });
-
-    const favBar = document.getElementById('floatingFavDrawBar');
-    const favHandle = document.getElementById('favDragHandle');
-    let isDraggingFav = false, favDx = 0, favDy = 0;
-
-    function toggleFavBar() { favBar.classList.toggle('hidden'); }
-    document.getElementById('toggleFavBarBtn').addEventListener('click', toggleFavBar);
-    document.getElementById('railFavToggleBtn').addEventListener('click', toggleFavBar);
-    document.getElementById('closeFavBarBtn').addEventListener('click', () => favBar.classList.add('hidden'));
-
-    favHandle.addEventListener('mousedown', (e) => {
-      isDraggingFav = true;
-      const r = favBar.getBoundingClientRect();
-      favDx = e.clientX - r.left;
-      favDy = e.clientY - r.top;
-    });
-    window.addEventListener('mousemove', (e) => {
-      if (!isDraggingFav) return;
-      favBar.style.left = Math.max(50, e.clientX - favDx) + 'px';
-      favBar.style.top = Math.max(90, e.clientY - favDy) + 'px';
-    });
-    window.addEventListener('mouseup', () => { isDraggingFav = false; });
-
-    document.getElementById('togglePaperPanelBtn').addEventListener('click', () => {
-      document.getElementById('quickBuySellBar').classList.toggle('hidden');
-    });
-    document.getElementById('quickBuyBtn').addEventListener('click', () => placePaperOrder('BUY'));
-    document.getElementById('quickSellBtn').addEventListener('click', () => placePaperOrder('SELL'));
-
-    function snapCoord(x, y) {
-      if (!magnetSnap) return { x, y };
-      return { x: Math.round(x / 20) * 20, y: Math.round(y / 20) * 20 };
-    }
-
-    function drawTvShape(s) {
-      ctx.save();
-      ctx.strokeStyle = '#2962ff';
-      ctx.lineWidth = 2;
-      if (s.type === 'line') {
-        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
-      } else if (s.type === 'fib') {
-        [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach((lvl, idx) => {
-          const y = s.y1 + (s.y2 - s.y1) * lvl;
-          const colors = ['#787b86', '#f23645', '#ff9800', '#089981', '#089981', '#2962ff', '#787b86'];
-          ctx.strokeStyle = colors[idx];
-          ctx.beginPath(); ctx.moveTo(Math.min(s.x1, s.x2), y); ctx.lineTo(Math.max(s.x1 + 100, s.x2), y); ctx.stroke();
-          ctx.fillStyle = colors[idx];
-          ctx.font = 'bold 10px JetBrains Mono, monospace';
-          ctx.fillText(lvl.toFixed(3), Math.max(s.x1 + 104, s.x2 + 4), y + 3);
-        });
-      } else if (s.type === 'channel') {
-        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(s.x1, s.y1 + 45); ctx.lineTo(s.x2, s.y2 + 45); ctx.stroke();
-      } else if (s.type === 'longshort') {
-        const left = Math.min(s.x1, s.x2);
-        const w = Math.max(80, Math.abs(s.x2 - s.x1));
-        const h = s.y2 - s.y1;
-        ctx.fillStyle = 'rgba(8, 153, 129, 0.22)'; ctx.strokeStyle = '#089981';
-        ctx.fillRect(left, s.y1, w, h); ctx.strokeRect(left, s.y1, w, h);
-        ctx.fillStyle = 'rgba(242, 54, 69, 0.22)'; ctx.strokeStyle = '#f23645';
-        ctx.fillRect(left, s.y1, w, -h * 0.45); ctx.strokeRect(left, s.y1, w, -h * 0.45);
-      } else if (s.type === 'rect') {
-        ctx.fillStyle = 'rgba(41, 98, 255, 0.14)';
-        ctx.fillRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
-        ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
-      } else if (s.type === 'text') {
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Inter, sans-serif';
-        ctx.fillText(s.text || 'Note', s.x1, s.y1);
-      } else if (s.type === 'emoji') {
-        ctx.font = '18px sans-serif';
-        ctx.fillText('🎯', s.x1 - 9, s.y1 + 6);
-      } else if (s.type === 'pricerange' || s.type === 'ruler') {
-        ctx.fillStyle = 'rgba(41, 98, 255, 0.12)';
-        ctx.fillRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
-        ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
-        const pts = (Math.abs(s.y2 - s.y1) * 0.25).toFixed(1);
-        ctx.fillStyle = '#1e222d'; ctx.fillRect((s.x1 + s.x2) / 2 - 36, (s.y1 + s.y2) / 2 - 10, 72, 20);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
-        ctx.fillText(`${pts} pts`, (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2 + 4);
-      }
-      ctx.restore();
-    }
-
-    function redrawTvDrawings() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (hideState.all || hideState.drawings) return;
-      chartDrawings.filter(d => d.symbol === currentSymbol).forEach(drawTvShape);
-    }
-
-    function resizeDrawCanvas() {
-      const rect = document.getElementById('chartWorkspace').getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      redrawTvDrawings();
-    }
-    window.addEventListener('resize', resizeDrawCanvas);
-
-    function setActiveTool(tool) {
-      activeDrawTool = tool;
-      document.querySelectorAll('.tv-tool-btn').forEach(b => b.classList.toggle('tool-active', b.dataset.drawtool === tool));
-      if (tool === 'cursor') {
-        canvas.classList.add('pointer-events-none');
-        canvas.style.cursor = 'default';
-      } else {
-        canvas.classList.remove('pointer-events-none');
-        canvas.style.cursor = 'crosshair';
-      }
-    }
-
-    document.querySelectorAll('.tv-tool-btn').forEach(btn => {
-      btn.addEventListener('click', () => setActiveTool(btn.dataset.drawtool));
-    });
-
-    canvas.addEventListener('mousedown', (e) => {
-      if (activeDrawTool === 'cursor' || (lockState.drawings || lockState.all)) return;
-      const r = canvas.getBoundingClientRect();
-      const pt = snapCoord(e.clientX - r.left, e.clientY - r.top);
-      startX = pt.x; startY = pt.y;
-
-      if (activeDrawTool === 'emoji') {
-        chartDrawings.push({ symbol: currentSymbol, type: 'emoji', x1: startX, y1: startY, locked: lockState.drawings || lockState.all });
-        saveTvDrawings(); redrawTvDrawings();
-        if (!stayInDrawMode) setActiveTool('cursor');
-        return;
-      }
-      if (activeDrawTool === 'text') {
-        const txt = prompt('Enter label text:');
-        if (txt) {
-          chartDrawings.push({ symbol: currentSymbol, type: 'text', x1: startX, y1: startY, text: txt, locked: lockState.drawings || lockState.all });
-          saveTvDrawings(); redrawTvDrawings();
-        }
-        if (!stayInDrawMode) setActiveTool('cursor');
-        return;
-      }
-      isDrawing = true;
-      brushPts = [pt];
-    });
-
-    canvas.addEventListener('mousemove', (e) => {
-      if (!isDrawing) return;
-      const r = canvas.getBoundingClientRect();
-      const pt = snapCoord(e.clientX - r.left, e.clientY - r.top);
-      redrawTvDrawings();
-      drawTvShape({ type: activeDrawTool, x1: startX, y1: startY, x2: pt.x, y2: pt.y });
-    });
-
-    canvas.addEventListener('mouseup', (e) => {
-      if (!isDrawing) return;
-      isDrawing = false;
-      const r = canvas.getBoundingClientRect();
-      const pt = snapCoord(e.clientX - r.left, e.clientY - r.top);
-      chartDrawings.push({ symbol: currentSymbol, type: activeDrawTool, x1: startX, y1: startY, x2: pt.x, y2: pt.y, locked: lockState.drawings || lockState.all });
-      saveTvDrawings();
-      redrawTvDrawings();
-      if (!stayInDrawMode) setActiveTool('cursor');
-    });
 
     function getCurrentSessionName() {
       const h = new Date().getUTCHours();
@@ -1384,11 +980,6 @@
       document.getElementById('ohlcHigh').textContent = ohlcCandle.h.toFixed(dec);
       document.getElementById('ohlcLow').textContent = ohlcCandle.l.toFixed(dec);
       document.getElementById('ohlcClose').textContent = ohlcCandle.c.toFixed(dec);
-
-      const spread = dec === 5 ? 0.00025 : 0.60;
-      document.getElementById('quickSellPrice').textContent = price.toFixed(dec);
-      document.getElementById('quickBuyPrice').textContent = (price + spread).toFixed(dec);
-      document.getElementById('quickSpreadLabel').textContent = dec === 5 ? '2.5' : '60.0';
     }
 
     function updateBarCountdown() {
@@ -1476,7 +1067,7 @@
 
       document.getElementById('chartWorkspace').classList.toggle('grid-overlay-bg', !!chartSettings.showGrid);
       document.getElementById('sessionStatusBar').classList.toggle('hidden', !chartSettings.showSessions);
-      document.getElementById('indicatorBar').classList.toggle('hidden', !chartSettings.showStudies || hideState.indicators || hideState.all);
+      document.getElementById('indicatorBar').classList.toggle('hidden', !chartSettings.showStudies);
     }
 
     document.getElementById('openSettingsModalBtn').addEventListener('click', function() {
@@ -1526,7 +1117,6 @@
         document.getElementById('rightSidebar').classList.remove('hidden');
         document.getElementById('bottomPanel').classList.add('hidden');
         document.getElementById('footerShowBottomBtn').classList.remove('hidden');
-        favBar.classList.remove('hidden');
         setChartLayout('1x');
         applySavedSettingsToUI();
         closeSettingsModal();
@@ -1544,7 +1134,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.key === 'Escape') { closeAllRailPopovers(); setActiveTool('cursor'); toggleShortcutsModal(false); }
+      if (e.key === 'Escape') toggleShortcutsModal(false);
       if (e.key === '?') toggleShortcutsModal();
       if (e.altKey && e.key.toLowerCase() === 'r') document.getElementById('toggleReplayBtn').click();
       if (e.altKey && e.key.toLowerCase() === 'n') document.getElementById('openScratchpadBtn').click();
@@ -1733,7 +1323,7 @@
         upgradeBtn.className = 'px-2 py-1 text-xs font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-black rounded shadow';
         document.getElementById('activeStudiesCount').textContent = activeStudies.length + '/1 Free Study';
       }
-      updateCalculator(); updatePropGuard(); renderJournal(); renderAlerts(); renderWatchlist(); syncMenuCounts();
+      updateCalculator(); updatePropGuard(); renderJournal(); renderAlerts(); renderWatchlist();
     }
 
     async function syncUserToCloud() {
@@ -1929,11 +1519,10 @@
         b.classList.toggle('bg-tv-bg', !match); b.classList.toggle('text-tv-text', !match);
       });
       loadChartWidget();
-      redrawTvDrawings();
     };
 
     function loadChartWidget() {
-      createTvWidget('tv_chart_container', currentSymbol, currentInterval, activeStudies, true);
+      createTvWidget('tv_chart_container', currentSymbol, currentInterval, activeStudies, false);
       const shortSym = currentSymbol.split(':').pop();
       document.getElementById('floatSymbolBuy').textContent = shortSym;
       document.getElementById('floatSymbolSell').textContent = shortSym;
@@ -1962,7 +1551,6 @@
         createTvWidget('tv_chart_container_4', document.getElementById('quadSymbol4').value, document.getElementById('quadTf4').value, [], true);
       }
       if (chartSettings.showGrid) ws.classList.add('grid-overlay-bg');
-      setTimeout(resizeDrawCanvas, 100);
     }
 
     document.getElementById('layoutSingleBtn').addEventListener('click', () => setChartLayout('1x'));
@@ -1972,7 +1560,6 @@
 
     document.querySelectorAll('.study-btn').forEach(btn => btn.addEventListener('click', function(e) {
       e.preventDefault();
-      if (lockState.indicators || lockState.all) return;
       const id = this.dataset.study;
       if (!isProActive() && activeStudies.length >= 1 && !activeStudies.includes(id)) { showUpgradeModal(); return; }
       if (activeStudies.includes(id)) { activeStudies = activeStudies.filter(s => s !== id); this.classList.remove('active-study'); }
@@ -1982,7 +1569,7 @@
 
     document.getElementById('toggleIndicatorBarBtn').addEventListener('click', () => document.getElementById('indicatorBar').classList.toggle('hidden'));
     document.getElementById('hideIndicatorBarBtn').addEventListener('click', () => document.getElementById('indicatorBar').classList.add('hidden'));
-    document.getElementById('toggleSidebarBtn').addEventListener('click', () => { document.getElementById('rightSidebar').classList.toggle('hidden'); setTimeout(resizeDrawCanvas, 50); });
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => document.getElementById('rightSidebar').classList.toggle('hidden'));
 
     document.getElementById('toggleFullChartBtn').addEventListener('click', function() {
       const side = document.getElementById('rightSidebar');
@@ -1990,7 +1577,6 @@
       side.classList.toggle('hidden', !isSideHidden);
       document.getElementById('bottomPanel').classList.add('hidden');
       document.getElementById('footerShowBottomBtn').classList.remove('hidden');
-      setTimeout(resizeDrawCanvas, 50);
     });
 
     function switchRightTool(toolName) {
@@ -2182,12 +1768,10 @@
     document.getElementById('toggleBottomPanelBtn').addEventListener('click', () => {
       document.getElementById('bottomPanel').classList.add('hidden');
       document.getElementById('footerShowBottomBtn').classList.remove('hidden');
-      setTimeout(resizeDrawCanvas, 50);
     });
     document.getElementById('footerShowBottomBtn').addEventListener('click', function() {
       document.getElementById('bottomPanel').classList.remove('hidden');
       this.classList.add('hidden');
-      setTimeout(resizeDrawCanvas, 50);
     });
 
     function renderSavedLayouts() {
@@ -2242,6 +1826,7 @@
       playAlertSound(); renderAlerts();
     });
 
+    document.getElementById('togglePaperPanelBtn').addEventListener('click', () => document.getElementById('floatingOrderPanel').classList.toggle('hidden'));
     document.getElementById('closeFloatOrderBtn').addEventListener('click', () => document.getElementById('floatingOrderPanel').classList.add('hidden'));
     function placePaperOrder(side) {
       if (!isProActive()) { showUpgradeModal(); return; }
@@ -2272,7 +1857,6 @@
     setInterval(updateClock, 1000);
 
     window.addEventListener('DOMContentLoaded', async function() {
-      favBar.classList.remove('hidden');
       applySavedSettingsToUI();
       updateAuthUI();
       updateClock();
@@ -2281,7 +1865,6 @@
       renderWatchlist();
       loadChartWidget();
       startLiveMarketFeeds();
-      setTimeout(resizeDrawCanvas, 150);
       await checkGoogleSheetApproval();
       refreshAllUI();
     });
